@@ -3,6 +3,9 @@ from datetime import datetime
 from typing import List, Literal, Optional
 
 import aiohttp
+from aiohttp import ClientTimeout
+
+DEFAULT_AIOHTTP_TIMEOUT = ClientTimeout(total=300.0, connect=10.0)
 import requests
 from letta.llm_api.azure_openai import get_azure_chat_completions_endpoint, get_azure_embeddings_endpoint
 from letta.llm_api.azure_openai_constants import AZURE_MODEL_TO_CONTEXT_LENGTH
@@ -896,7 +899,7 @@ class OllamaProvider(OpenAIProvider):
     async def list_llm_models_async(self) -> List[LLMConfig]:
         """Async version of list_llm_models below"""
         endpoint = f"{self.base_url}/api/tags"
-        async with aiohttp.ClientSession() as session:
+        async with aiohttp.ClientSession(timeout=DEFAULT_AIOHTTP_TIMEOUT) as session:
             async with session.get(endpoint) as response:
                 if response.status != 200:
                     raise Exception(f"Failed to list Ollama models: {response.text}")
@@ -987,7 +990,7 @@ class OllamaProvider(OpenAIProvider):
         return self._get_model_embedding_dim_impl(response_json, model_name)
 
     async def _get_model_embedding_dim_async(self, model_name: str):
-        async with aiohttp.ClientSession() as session:
+        async with aiohttp.ClientSession(timeout=DEFAULT_AIOHTTP_TIMEOUT) as session:
             async with session.post(f"{self.base_url}/api/show", json={"name": model_name, "verbose": True}) as response:
                 response_json = await response.json()
             return self._get_model_embedding_dim_impl(response_json, model_name)
@@ -1006,7 +1009,7 @@ class OllamaProvider(OpenAIProvider):
     async def list_embedding_models_async(self) -> List[EmbeddingConfig]:
         """Async version of list_embedding_models below"""
         endpoint = f"{self.base_url}/api/tags"
-        async with aiohttp.ClientSession() as session:
+        async with aiohttp.ClientSession(timeout=DEFAULT_AIOHTTP_TIMEOUT) as session:
             async with session.get(endpoint) as response:
                 if response.status != 200:
                     raise Exception(f"Failed to list Ollama models: {response.text}")

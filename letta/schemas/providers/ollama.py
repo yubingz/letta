@@ -1,6 +1,9 @@
 from typing import Literal
 
 import aiohttp
+from aiohttp import ClientTimeout
+
+DEFAULT_AIOHTTP_TIMEOUT = ClientTimeout(total=300.0, connect=10.0)
 from pydantic import Field
 
 from letta.constants import DEFAULT_CONTEXT_WINDOW, DEFAULT_EMBEDDING_CHUNK_SIZE
@@ -54,7 +57,7 @@ class OllamaProvider(OpenAIProvider):
         https://github.com/ollama/ollama/blob/main/docs/api.md#list-local-models
         """
         endpoint = f"{self.raw_base_url}/api/tags"
-        async with aiohttp.ClientSession() as session:
+        async with aiohttp.ClientSession(timeout=DEFAULT_AIOHTTP_TIMEOUT) as session:
             async with session.get(endpoint) as response:
                 if response.status != 200:
                     # aiohttp: .text() is async
@@ -143,7 +146,7 @@ class OllamaProvider(OpenAIProvider):
         https://github.com/ollama/ollama/blob/main/docs/api.md#list-local-models
         """
         endpoint = f"{self.raw_base_url}/api/tags"
-        async with aiohttp.ClientSession() as session:
+        async with aiohttp.ClientSession(timeout=DEFAULT_AIOHTTP_TIMEOUT) as session:
             async with session.get(endpoint) as response:
                 if response.status != 200:
                     error_text = await response.text()

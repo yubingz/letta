@@ -2,6 +2,9 @@ import json
 from typing import Any
 
 import aiohttp
+from aiohttp import ClientTimeout
+
+DEFAULT_AIOHTTP_TIMEOUT = ClientTimeout(total=300.0, connect=10.0)
 from composio import ComposioToolSet as BaseComposioToolSet
 from composio.exceptions import (
     ApiKeyNotProvidedError,
@@ -69,9 +72,8 @@ class AsyncComposioToolSet(BaseComposioToolSet, runtime="letta", description_cha
         }
 
         try:
-            async with aiohttp.ClientSession() as session:
+            async with aiohttp.ClientSession(timeout=DEFAULT_AIOHTTP_TIMEOUT) as session:
                 async with session.post(endpoint, headers=self.headers, json=json_payload) as response:
-                    print(response, response.status, response.reason, response.content)
                     if response.status == 200:
                         return await response.json()
                     else:

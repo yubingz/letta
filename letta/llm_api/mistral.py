@@ -1,4 +1,7 @@
 import aiohttp
+from aiohttp import ClientTimeout
+
+DEFAULT_AIOHTTP_TIMEOUT = ClientTimeout(total=300.0, connect=10.0)
 
 from letta.log import get_logger
 from letta.utils import smart_urljoin
@@ -15,7 +18,7 @@ async def mistral_get_model_list_async(url: str, api_key: str) -> dict:
 
     logger.debug("Sending request to %s", url)
 
-    async with aiohttp.ClientSession() as session:
+    async with aiohttp.ClientSession(timeout=DEFAULT_AIOHTTP_TIMEOUT) as session:
         # TODO add query param "tool" to be true
         async with session.get(url, headers=headers) as response:
             response.raise_for_status()
